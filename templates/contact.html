@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - TripPlanner | Online Travel Planner & Itinerary Generator</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS (Animate On Scroll) Library -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    
+    <style>
+        /* ===== Root Variables ===== */
+        :root {
+            --primary-color: #0066cc;
+            --secondary-color: #ff6b35;
+            --accent-color: #26a69a;
+            --dark-color: #1a1a1a;
+            --light-color: #f8f9fa;
+            --text-color: #333333;
+            --border-radius: 12px;
+            --transition-duration: 0.3s;
+        }
+
+        /* ===== General Styles ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            background-color: #ffffff;
+            line-height: 1.6;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* ===== Hero Section ===== */
+        .hero-section {
+            background: linear-gradient(90deg, rgb(17, 50, 63) 0%, rgba(10, 161, 199, 1) 40%, rgba(161, 199, 177, 1) 100%);
+            color: white;
+            padding: 100px 20px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(38, 166, 154, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero-section p {
+            font-size: 1.1rem;
+            margin-bottom: 0;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease;
+            line-height: 1.8;
+        }
+
+        /* ===== Hero Animated Elements ===== */
+        .hero-animations {
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255,255,255,0.12);
+            border-radius: 50%;
+            filter: blur(6px);
+            opacity: 0.9;
+            transform: translateZ(0);
+        }
+
+        .cloud-1 { width: 260px; height: 80px; top: 10%; left: -20%; animation: cloudMove 28s linear infinite; }
+        .cloud-2 { width: 180px; height: 60px; top: 30%; left: -30%; animation: cloudMove 38s linear infinite; opacity:0.8; }
+        .cloud-3 { width: 320px; height: 90px; top: 55%; left: -25%; animation: cloudMove 45s linear infinite; opacity:0.7; }
+
+        @keyframes cloudMove {
+            0% { transform: translateX(0) translateY(0); }
+            100% { transform: translateX(140vw) translateY(0); }
+        }
+
+        .plane {
+            position: absolute;
+            width: 120px;
+            height: auto;
+            right: -20%;
+            top: 60%;
+            z-index: 0;
+            transform: translateZ(0) rotate(-8deg);
+            animation: flyPlane 9s linear infinite;
+            opacity: 0.95;
+        }
+
+        @keyframes flyPlane {
+            0% { right: -20%; top: 70%; transform: translateZ(0) rotate(-10deg) scale(0.9); }
+            50% { right: 40%; top: 20%; transform: translateZ(0) rotate(6deg) scale(1.05); }
+            100% { right: 120%; top: 5%; transform: translateZ(0) rotate(8deg) scale(0.9); }
+        }
+
+        .floating-shape {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            animation: float 6s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .shape-1 { left: 10%; top: 40%; animation-delay: 0s; }
+        .shape-2 { left: 80%; top: 35%; animation-delay: 1s; }
+        .shape-3 { left: 50%; top: 15%; width: 36px; height: 36px; border-radius: 50%; animation-delay: 0.6s; }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-18px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* ===== Contact Information Section ===== */
+        .contact-info-section {
+            padding: 80px 20px;
+            background-color: var(--light-color);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            text-align: center;
+            color: transparent;
+            background: linear-gradient(90deg, rgb(17, 50, 63) 0%, rgba(10, 161, 199, 1) 40%, rgba(161, 199, 177, 1) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .contact-card {
+            background: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all var(--transition-duration) ease;
+            height: 100%;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .contact-card-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: white;
+            transition: transform var(--transition-duration) ease;
+        }
+
+        .contact-card:hover .contact-card-icon {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .contact-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        .contact-card p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .contact-card a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color var(--transition-duration) ease;
+        }
+
+        .contact-card a:hover {
+            color: var(--secondary-color);
+        }
+
+        /* ===== Contact Form Section ===== */
+        .contact-form-section {
+            padding: 80px 20px;
+            background-color: white;
+        }
+
+        .form-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .form-control,
+        .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            transition: all var(--transition-duration) ease;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 150px;
+            font-family: inherit;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-duration) ease;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 102, 204, 0.4);
+            color: white;
+        }
+
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+
+        .form-message {
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .form-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        /* ===== Why Contact Us Section ===== */
+        .why-contact-section {
+            padding: 80px 20px;
+            background-color: var(--light-color);
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all var(--transition-duration) ease;
+            height: 100%;
+            border-top: 4px solid transparent;
+        }
+
+        .feature-card:nth-child(1) {
+            border-top-color: var(--primary-color);
+        }
+
+        .feature-card:nth-child(2) {
+            border-top-color: var(--secondary-color);
+        }
+
+        .feature-card:nth-child(3) {
+            border-top-color: var(--accent-color);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.2rem;
+            transition: all var(--transition-duration) ease;
+        }
+
+        .feature-card:nth-child(1) .feature-icon {
+            background-color: rgba(0, 102, 204, 0.1);
+            color: var(--primary-color);
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            background-color: rgba(255, 107, 53, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            background-color: rgba(38, 166, 154, 0.1);
+            color: var(--accent-color);
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.15);
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* ===== FAQ Section ===== */
+        .faq-section {
+            padding: 80px 20px;
+            background-color: white;
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .accordion {
+            border: none;
+        }
+
+        .accordion-item {
+            border: 1px solid #e0e0e0;
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all var(--transition-duration) ease;
+        }
+
+        .accordion-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .accordion-button {
+            background-color: white;
+            color: var(--dark-color);
+            font-weight: 600;
+            border: none;
+            box-shadow: none;
+            padding: 20px;
+            font-size: 1rem;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05), rgba(38, 166, 154, 0.05));
+            color: var(--primary-color);
+        }
+
+        .accordion-button::after {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%230066cc' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        .accordion-body {
+            padding: 20px;
+            color: #666;
+            background-color: #fafafa;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* ===== Social Media Section ===== */
+        .social-section {
+            padding: 80px 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .social-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .social-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .social-section h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .social-icon-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-duration) ease;
+            text-decoration: none;
+        }
+
+        .social-icon-btn:hover {
+            background-color: white;
+            color: var(--primary-color);
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ===== Maps Section ===== */
+        .maps-section {
+            padding: 80px 20px;
+            background-color: var(--light-color);
+        }
+
+        .maps-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .map-responsive {
+            overflow: hidden;
+            padding-bottom: 56.25%;
+            position: relative;
+            height: 0;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-responsive iframe {
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            border: none;
+            border-radius: var(--border-radius);
+        }
+
+        /* ===== Footer Section ===== */
+        .footer-section {
+            background: linear-gradient(90deg, rgb(17, 50, 63) 0%, rgba(10, 161, 199, 1) 40%, rgba(161, 199, 177, 1) 100%);
+            color: white;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-section p {
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* ===== Animations ===== */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ===== Responsive Design ===== */
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2rem;
+            }
+
+            .hero-section p {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+                margin-bottom: 40px;
+            }
+
+            .contact-card,
+            .feature-card {
+                padding: 30px 20px;
+            }
+
+            .social-icons {
+                gap: 15px;
+            }
+
+            .social-icon-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .btn-submit {
+                padding: 12px 30px;
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 60px 15px;
+            }
+
+            .hero-section h1 {
+                font-size: 1.5rem;
+                margin-bottom: 15px;
+            }
+
+            .hero-section p {
+                font-size: 0.95rem;
+            }
+
+            .contact-info-section,
+            .contact-form-section,
+            .why-contact-section,
+            .faq-section,
+            .social-section,
+            .maps-section {
+                padding: 50px 15px;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+                margin-bottom: 30px;
+            }
+
+            .contact-card,
+            .feature-card {
+                padding: 25px 15px;
+                margin-bottom: 20px;
+            }
+
+            .contact-card-icon,
+            .feature-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+            .form-control,
+            .form-select {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+
+            .accordion-button {
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+
+            .accordion-body {
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+
+            .social-icons {
+                gap: 12px;
+            }
+
+            .social-icon-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .footer-section {
+                padding: 30px 15px;
+            }
+
+            .footer-section p {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* ===== Loading & Disabled States ===== */
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            margin-left: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero-section" data-aos="fade-in" data-aos-duration="1000">
+        <div class="hero-content">
+            <h1>Contact Us</h1>
+            <p>Have questions, suggestions, or feedback about TripPlanner? We'd love to hear from you. Get in touch with us and we'll respond as soon as possible.</p>
+        </div>
+
+        <!-- Animated decorative elements (clouds, plane, floating shapes) -->
+        <div class="hero-animations" aria-hidden="true">
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+
+            <!-- Simple SVG plane that flies across -->
+            <svg class="plane" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flying plane icon">
+                <path d="M2 32c0 0 18-4 24-6s18-6 26-6c0 0-10 9-8 12s12 6 12 6-16 0-22 2S10 44 2 32z" fill="#fff" opacity="0.9"/>
+                <g fill="#fff">
+                    <path d="M10 30 L30 22 L34 26 L14 34z" opacity="0.95"></path>
+                </g>
+            </svg>
+
+            <!-- Floating shapes -->
+            <div class="floating-shape shape-1"></div>
+            <div class="floating-shape shape-2"></div>
+            <div class="floating-shape shape-3"></div>
+        </div>
+    </section>
+
+    <!-- ===== CONTACT INFORMATION SECTION ===== -->
+    <section class="contact-info-section">
+        <div class="container">
+            <h2 class="section-title" data-aos="fade-up" data-aos-duration="800">Get In Touch</h2>
+            
+            <div class="row g-4">
+                <!-- Email Support Card -->
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="contact-card">
+                        <div class="contact-card-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h3>Email Support</h3>
+                        <p>For general inquiries, technical support, and feedback.</p>
+                        <a href="mailto:support@tripplanner.com" class="contact-link">support@tripplanner.com</a>
+                    </div>
+                </div>
+
+                <!-- Phone Support Card -->
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="contact-card">
+                        <div class="contact-card-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <h3>Phone Support</h3>
+                        <p>Monday–Friday, 9:00 AM – 6:00 PM (IST)</p>
+                        <a href="tel:+919876543210" class="contact-link">+91 98765 43210</a>
+                    </div>
+                </div>
+
+                <!-- Office Address Card -->
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="contact-card">
+                        <div class="contact-card-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h3>Office Address</h3>
+                        <p>
+                            TripPlanner Development Team<br>
+                            Department of Computer Science<br>
+                            XYZ College/University<br>
+                            Lucknow, Uttar Pradesh, India
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CONTACT FORM SECTION ===== -->
+    <section class="contact-form-section "  >
+        <div class="form-container" data-aos="fade-up" data-aos-duration="800">
+            <h2 class="section-title" data-aos="fade-in" data-aos-duration="1000">Send Us a Message</h2>
+
+            <div id="formMessage" class="form-message"></div>
+
+            <form id="contactForm">
+                {% csrf_token %}
+                <!-- Full Name Field -->
+                <div class="form-group">
+                    <label for="fullName">Full Name <span style="color: var(--secondary-color);">*</span></label>
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        id="fullName" 
+                        name="fullName" 
+                        placeholder="Enter your full name"
+                        required
+                    >
+                    <small class="text-danger" id="fullNameError"></small>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="email">Email Address <span style="color: var(--secondary-color);">*</span></label>
+                    <input 
+                        type="email" 
+                        class="form-control" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Enter your email address"
+                        required
+                    >
+                    <small class="text-danger" id="emailError"></small>
+                </div>
+
+                <!-- Phone Number Field -->
+                <div class="form-group">
+                    <label for="phone">Phone Number <span style="color: #999;">(Optional)</span></label>
+                    <input 
+                        type="tel" 
+                        class="form-control" 
+                        id="phone" 
+                        name="phone" 
+                        placeholder="Enter your phone number"
+                    >
+                    <small class="text-danger" id="phoneError"></small>
+                </div>
+
+                <!-- Subject Field -->
+                <div class="form-group">
+                    <label for="subject">Subject <span style="color: var(--secondary-color);">*</span></label>
+                    <select class="form-select" id="subject" name="subject" required>
+                        <option value="">-- Select a subject --</option>
+                        <option value="technical">Technical Support</option>
+                        <option value="feedback">Feedback & Suggestions</option>
+                        <option value="business">Business Inquiry</option>
+                        <option value="report">Report an Issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <small class="text-danger" id="subjectError"></small>
+                </div>
+
+                <!-- Message Field -->
+                <div class="form-group">
+                    <label for="message">Message <span style="color: var(--secondary-color);">*</span></label>
+                    <textarea 
+                        class="form-control" 
+                        id="message" 
+                        name="message" 
+                        placeholder="Write your message here..."
+                        required
+                    ></textarea>
+                    <small class="text-danger" id="messageError"></small>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-paper-plane"></i> Send Message
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ===== WHY CONTACT US SECTION ===== -->
+    <section class="why-contact-section">
+        <div class="container">
+            <h2 class="section-title" data-aos="fade-up" data-aos-duration="800">Why Contact Us?</h2>
+            
+            <div class="row g-4">
+                <!-- Technical Support Card -->
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3>Technical Support</h3>
+                        <p>Get help with itinerary generation, PDF downloads, account management, and any technical issues you encounter while using TripPlanner.</p>
+                    </div>
+                </div>
+
+                <!-- Feedback & Suggestions Card -->
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h3>Feedback & Suggestions</h3>
+                        <p>Share your ideas and recommendations to help us improve our travel planning services and provide a better user experience for all.</p>
+                    </div>
+                </div>
+
+                <!-- Business Inquiries Card -->
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h3>Business Inquiries</h3>
+                        <p>Explore partnership and collaboration opportunities with TripPlanner. We're always interested in strategic partnerships and business proposals.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FAQ SECTION ===== -->
+    <section class="faq-section">
+        <div class="faq-container">
+            <h2 class="section-title" data-aos="fade-up" data-aos-duration="800">Frequently Asked Questions</h2>
+            
+            <div class="accordion" id="faqAccordion" data-aos="fade-up" data-aos-delay="100">
+                <!-- FAQ Item 1 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button 
+                            class="accordion-button collapsed" 
+                            type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#faq1" 
+                            aria-expanded="false" 
+                            aria-controls="faq1"
+                        >
+                            <i class="fas fa-check-circle" style="color: var(--primary-color); margin-right: 10px;"></i>
+                            Is TripPlanner free to use?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Yes, TripPlanner offers a free tier with essential features for creating and managing travel itineraries. We also offer premium plans with advanced features like AI-powered recommendations, budget optimization, and collaborative planning tools for users who want enhanced functionality.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button 
+                            class="accordion-button collapsed" 
+                            type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#faq2" 
+                            aria-expanded="false" 
+                            aria-controls="faq2"
+                        >
+                            <i class="fas fa-download" style="color: var(--secondary-color); margin-right: 10px;"></i>
+                            Can I download my itinerary?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Absolutely! You can download your itinerary in multiple formats including PDF, Excel, and Word documents. Simply go to your itinerary and click the "Download" button to choose your preferred format. The downloaded file will include all your travel details, activities, maps, and notes.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button 
+                            class="accordion-button collapsed" 
+                            type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#faq3" 
+                            aria-expanded="false" 
+                            aria-controls="faq3"
+                        >
+                            <i class="fas fa-chart-pie" style="color: var(--accent-color); margin-right: 10px;"></i>
+                            How accurate are budget estimates?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Our budget estimates are based on real-time data from various sources including hotels, transportation providers, restaurants, and attractions. While they provide a good baseline for planning, actual costs may vary based on seasonal demand, personal preferences, and local conditions. We recommend adding a 10-15% buffer to your estimated budget for unexpected expenses.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button 
+                            class="accordion-button collapsed" 
+                            type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#faq4" 
+                            aria-expanded="false" 
+                            aria-controls="faq4"
+                        >
+                            <i class="fas fa-clock" style="color: var(--primary-color); margin-right: 10px;"></i>
+                            What is the typical response time for support inquiries?
+                        </button>
+                    </h2>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            We aim to respond to all support inquiries within 24 hours during business days (Monday-Friday, 9 AM - 6 PM IST). For urgent issues, we recommend calling our phone support line. Premium members receive priority support with responses typically within 4-6 hours.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 5 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button 
+                            class="accordion-button collapsed" 
+                            type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#faq5" 
+                            aria-expanded="false" 
+                            aria-controls="faq5"
+                        >
+                            <i class="fas fa-users" style="color: var(--accent-color); margin-right: 10px;"></i>
+                            Can I share my itinerary with friends?
+                        </button>
+                    </h2>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Yes! You can easily share your itinerary with friends and travel companions through a unique share link or by inviting them via email. They can view, edit (if permissions are granted), and collaborate on the itinerary in real-time, making group travel planning seamless and efficient.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SOCIAL MEDIA SECTION ===== -->
+    <section class="social-section" data-aos="fade-up" data-aos-duration="800">
+        <div class="social-content">
+            <h2>Connect With Us</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 30px; opacity: 0.95;">Follow us on social media for the latest travel tips, destination guides, and TripPlanner updates.</p>
+            
+            <div class="social-icons">
+                <a href="https://facebook.com/tripplanner" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://instagram.com/tripplanner" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Instagram">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="https://twitter.com/tripplanner" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Twitter/X">
+                    <i class="fab fa-x-twitter"></i>
+                </a>
+                <a href="https://linkedin.com/company/tripplanner" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="LinkedIn">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== GOOGLE MAPS SECTION ===== -->
+    <section class="maps-section">
+        <div class="maps-container">
+            <h2 class="section-title" data-aos="fade-up" data-aos-duration="800">Find Us On Map</h2>
+            
+            <div class="map-responsive" data-aos="zoom-in" data-aos-delay="100">
+                <!-- Embedded Google Map (Lucknow, India) -->
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.0651653968557!2d80.94785561510076!3d26.846362683409886!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399bffb3147ae2b5%3A0xf9b0f7a6b2c2a0a0!2sLucknow%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1234567890" 
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER SECTION ===== -->
+    <footer class="footer-section" data-aos="fade-up" data-aos-duration="800">
+        <div class="footer-content">
+            <p>
+                <i class="fas fa-heart" style="color: var(--secondary-color);"></i>
+                Thank you for using TripPlanner. Your feedback and suggestions help us improve our travel planning services and provide a better user experience.
+            </p>
+            
+            <div class="footer-bottom text-white">
+                <p>&copy; 2026 TripPlanner – Online Travel Planner & Itinerary Generator. All rights reserved.</p>
+                <p class="mb-2">
+                    <a href="/" style="color: white; text-decoration: none; margin: 0 8px;">Home</a> |
+                    <a href="/about/" style="color: white; text-decoration: none; margin: 0 8px;">About Us</a> |
+                    <a href="/contact/" style="color: white; text-decoration: none; margin: 0 8px;">Contact Us</a> |
+                    <a href="/login/" style="color: white; text-decoration: none; margin: 0 8px;">Login</a> |
+                    <a href="/register/" style="color: white; text-decoration: none; margin: 0 8px;">Register</a>
+                </p>
+                <p>
+                    <a href="#" style="color: white ; text-decoration: none; margin: 0 10px;">Terms of Service</a> | 
+                    <a href="#" style="color: white ; text-decoration: none; margin: 0 10px;">Privacy Policy</a> | 
+                    <a href="#" style="color: white ; text-decoration: none; margin: 0 10px;">Cookie Policy</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== SCRIPTS ===== -->
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AOS (Animate On Scroll) Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+    <script>
+        // ===== Initialize AOS (Animate On Scroll) =====
+        AOS.init({
+            duration: 1000,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+
+        // ===== Form Validation and Submission =====
+        const contactForm = document.getElementById('contactForm');
+        const formMessage = document.getElementById('formMessage');
+
+        // Clear error messages on input
+        const formInputs = contactForm.querySelectorAll('input, textarea, select');
+        formInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                const errorElement = document.getElementById(input.name + 'Error');
+                if (errorElement) {
+                    errorElement.textContent = '';
+                }
+            });
+        });
+
+        // Form submission handler
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Clear previous messages
+            formMessage.classList.remove('success', 'error');
+            formMessage.textContent = '';
+
+            // Get form values
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value.trim();
+
+            // Validation
+            let isValid = true;
+            const errors = {};
+
+            // Full Name validation
+            if (fullName.length === 0) {
+                errors.fullName = 'Full name is required.';
+                isValid = false;
+            } else if (fullName.length < 3) {
+                errors.fullName = 'Full name must be at least 3 characters.';
+                isValid = false;
+            }
+
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email.length === 0) {
+                errors.email = 'Email address is required.';
+                isValid = false;
+            } else if (!emailRegex.test(email)) {
+                errors.email = 'Please enter a valid email address.';
+                isValid = false;
+            }
+
+            // Phone validation (optional, but validate if provided)
+            if (phone.length > 0 && phone.length < 10) {
+                errors.phone = 'Phone number must be at least 10 digits.';
+                isValid = false;
+            }
+
+            // Subject validation
+            if (subject === '') {
+                errors.subject = 'Please select a subject.';
+                isValid = false;
+            }
+
+            // Message validation
+            if (message.length === 0) {
+                errors.message = 'Message is required.';
+                isValid = false;
+            } else if (message.length < 10) {
+                errors.message = 'Message must be at least 10 characters.';
+                isValid = false;
+            }
+
+            // Display errors if validation fails
+            if (!isValid) {
+                Object.keys(errors).forEach(field => {
+                    const errorElement = document.getElementById(field + 'Error');
+                    if (errorElement) {
+                        errorElement.textContent = errors[field];
+                    }
+                });
+                return;
+            }
+
+            // If validation passes, show success message
+            const submitBtn = contactForm.querySelector('.btn-submit');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            submitBtn.textContent = 'Sending...';
+
+            // Simulate form submission (In real scenario, you would send data to backend)
+            setTimeout(() => {
+                formMessage.classList.add('success');
+                formMessage.textContent = '✓ Thank you for your message! We\'ll get back to you as soon as possible.';
+                
+                // Reset form
+                contactForm.reset();
+                
+                // Reset button
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+                
+                // Scroll to message
+                formMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    formMessage.classList.remove('success');
+                    formMessage.textContent = '';
+                }, 5000);
+            }, 1500);
+        });
+
+        // ===== Smooth Scroll for Anchor Links =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && document.querySelector(href)) {
+                    e.preventDefault();
+                    document.querySelector(href).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // ===== Add hover animation to social icons =====
+        const socialIconBtns = document.querySelectorAll('.social-icon-btn');
+        socialIconBtns.forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                this.style.transition = 'all 0.3s ease';
+            });
+        });
+
+        // ===== Scroll to top functionality =====
+        window.addEventListener('scroll', function() {
+            // Optional: Add any scroll-related animations here
+        });
+
+        // ===== Handle keyboard navigation =====
+        document.addEventListener('keydown', function(event) {
+            // ESC key to close any open dropdowns
+            if (event.key === 'Escape') {
+                const collapses = document.querySelectorAll('.accordion-collapse.show');
+                collapses.forEach(collapse => {
+                    collapse.classList.remove('show');
+                });
+            }
+        });
+
+        // ===== Prevent form submission on Enter in message field =====
+        document.getElementById('message').addEventListener('keypress', function(e) {
+            // Allow Ctrl+Enter to submit
+            if (e.key === 'Enter' && !e.ctrlKey) {
+                e.preventDefault();
+                // Allow natural line break in textarea
+            }
+        });
+    </script>
+</body>
+</html>

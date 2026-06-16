@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}Home — Online Travel Planner{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero mt-4">
+  <div class="hero-bg" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=44a96484d2b0330407f2d0a38a8661c7');"></div>
+  <div class="hero-overlay"></div>
+  <div class="container py-6">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7 text-white">
+        <span class="badge bg-white text-primary fw-bold mb-3">Plan Faster</span>
+        <h1 class="display-4 fw-bold">Online Travel Planner &amp; Itinerary Generator</h1>
+        <p class="lead">Auto-generate day-wise itineraries tailored to your dates, traveler type and budget. Spend more time exploring, less time planning.</p>
+        <div class="mt-4">
+          <a href="{% url 'planner' %}" class="btn btn-lg btn-primary me-2">Plan Your Trip</a>
+          <a href="#features" class="btn btn-outline-light btn-lg">Learn More</a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card hero-card shadow-lg border-0">
+          <img src="https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=6b5e3b4b6c8f3f2a" class="card-img-top" alt="Travel inspiration">
+          <div class="card-body">
+            <h5 class="card-title">Ready to explore?</h5>
+            <p class="card-text small text-muted">Try sample itineraries or use the planner to create your own.</p>
+            <a href="{% url 'planner' %}" class="btn btn-sm btn-primary">Open Planner</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="search-card">
+          <form class="row g-2 align-items-center" onsubmit="event.preventDefault(); location.href='{% url 'planner' %}';">
+            {% csrf_token %}
+            <div class="col-12 col-md-4">
+              <input type="text" class="form-control" placeholder="Destination (e.g. Bali, Paris)" aria-label="Destination">
+            </div>
+            <div class="col-6 col-md-2">
+              <input type="date" class="form-control" aria-label="Start date">
+            </div>
+            <div class="col-6 col-md-2">
+              <input type="date" class="form-control" aria-label="End date">
+            </div>
+            <div class="col-6 col-md-2">
+              <select class="form-select" aria-label="Travelers">
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4+</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2 text-end">
+              <button class="btn btn-primary w-100">Search</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section> 
+
+<!-- Features -->
+<section id="features" class="mt-5">
+  <div class="row gy-4">
+    <div class="col-md-4">
+      <div class="card h-100 p-3">
+        <div class="d-flex align-items-center gap-3">
+          <i class="fa-solid fa-calendar-check fa-2x text-primary"></i>
+          <div>
+            <h5 class="mb-0">Smart Itineraries</h5>
+            <div class="small text-muted">Auto-generated plans tailored to your dates and interests.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 p-3">
+        <div class="d-flex align-items-center gap-3">
+          <i class="fa-solid fa-map-location-dot fa-2x text-success"></i>
+          <div>
+            <h5 class="mb-0">Curated Guides</h5>
+            <div class="small text-muted">Local experiences, top attractions and hotel recommendations.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 p-3">
+        <div class="d-flex align-items-center gap-3">
+          <i class="fa-solid fa-wallet fa-2x text-warning"></i>
+          <div>
+            <h5 class="mb-0">Budget Friendly</h5>
+            <div class="small text-muted">Transparent cost breakdown for quick estimation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Featured Trips -->
+<section id="trips" class="mt-5">
+  <h3>Popular Trips</h3>
+  <div class="row g-3 mt-3">
+    <div class="col-md-4">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=02c9b0df9c5a3fbd7b8fae5749f4f9c4" class="card-img-top img-fluid" alt="Eiffel Tower">
+        <div class="card-body">
+          <h5 class="card-title">Paris — Culture &amp; Cuisine</h5>
+          <p class="small text-muted">5 days • From $899</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1549692520-acc6669e2f0c?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=8a3c6a2d6b1f79b68b0f437f9d5f7fca" class="card-img-top img-fluid" alt="Tokyo skyline">
+        <div class="card-body">
+          <h5 class="card-title">Tokyo — Urban Discovery</h5>
+          <p class="small text-muted">7 days • From $1,299</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=2fc4ea70f7a0de1c0b8e4b4c6a7d0f1e" class="card-img-top img-fluid" alt="Bali beach">
+        <div class="card-body">
+          <h5 class="card-title">Bali — Beaches &amp; Wellness</h5>
+          <p class="small text-muted">6 days • From $1,049</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

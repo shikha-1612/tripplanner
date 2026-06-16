@@ -1,0 +1,72 @@
+{
+  "countries": [
+    {"iso2": "IN", "name": "India"},
+    {"iso2": "US", "name": "United States"},
+    {"iso2": "FR", "name": "France"}
+  ],
+  "states": {
+    "IN": [
+      {"iso2": "UP", "name": "Uttar Pradesh"},
+      {"iso2": "MH", "name": "Maharashtra"},
+      {"iso2": "DL", "name": "Delhi"}
+    ],
+    "US": [
+      {"iso2": "CA", "name": "California"},
+      {"iso2": "NY", "name": "New York"},
+      {"iso2": "TX", "name": "Texas"}
+    ],
+    "FR": [
+      {"iso2": "IDF", "name": "Île-de-France"},
+      {"iso2": "ARA", "name": "Auvergne-Rhône-Alpes"},
+      {"iso2": "NAQ", "name": "Nouvelle-Aquitaine"}
+    ]
+  },
+  "cities": {
+    "IN": {
+      "UP": [
+        {"name": "Lucknow"},
+        {"name": "Agra"},
+        {"name": "Varanasi"}
+      ],
+      "MH": [
+        {"name": "Mumbai"},
+        {"name": "Pune"},
+        {"name": "Nagpur"}
+      ],
+      "DL": [
+        {"name": "New Delhi"}
+      ]
+    },
+    "US": {
+      "CA": [
+        {"name": "Los Angeles"},
+        {"name": "San Francisco"},
+        {"name": "San Diego"}
+      ],
+      "NY": [
+        {"name": "New York"},
+        {"name": "Buffalo"},
+        {"name": "Rochester"}
+      ],
+      "TX": [
+        {"name": "Houston"},
+        {"name": "Austin"},
+        {"name": "Dallas"}
+      ]
+    },
+    "FR": {
+      "IDF": [
+        {"name": "Paris"},
+        {"name": "Versailles"}
+      ],
+      "ARA": [
+        {"name": "Lyon"},
+        {"name": "Grenoble"}
+      ],
+      "NAQ": [
+        {"name": "Bordeaux"},
+        {"name": "La Rochelle"}
+      ]
+    }
+  }
+}

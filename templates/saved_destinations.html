@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Saved Destinations — TripPlanner{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4>Saved Destinations</h4>
+      <p class="text-muted mb-0">Review the places you’ve saved for future travel plans.</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+  </div>
+
+  {% if saved_destinations %}
+  <div class="row g-4">
+    {% for destination in saved_destinations %}
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100 shadow-sm">
+        {% if destination.image %}
+          <img src="{{ destination.image.url }}" class="card-img-top" alt="{{ destination.name }}" style="height: 180px; object-fit: cover;">
+        {% else %}
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80" class="card-img-top" alt="{{ destination.name }}" style="height: 180px; object-fit: cover;">
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ destination.name }}</h5>
+          <p class="card-text text-muted mb-4">{{ destination.description|truncatechars:100 }}</p>
+          <div class="mt-auto">
+            <a href="#" class="btn btn-primary btn-sm">View Destination</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="alert alert-info">You haven’t saved any destinations yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

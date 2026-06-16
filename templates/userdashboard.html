@@ -1,0 +1,592 @@
+{% extends 'base.html' %}
+{% block title %}User Dashboard — TripPlanner{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .dashboard-hero {
+    background: linear-gradient(135deg, rgba(3, 81, 114, 0.95), rgba(29, 155, 191, 0.95));
+    color: #fff;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+  }
+  .dashboard-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(255,255,255,0.18), transparent 36%),
+                radial-gradient(circle at bottom left, rgba(255,255,255,0.08), transparent 28%);
+    pointer-events: none;
+  }
+  .dashboard-hero .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+  .data-card {
+    transition: transform .28s ease, box-shadow .28s ease;
+  }
+  .data-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 45px rgba(15, 76, 110, 0.15);
+  }
+  .project-card {
+    transition: transform .28s ease, box-shadow .28s ease;
+  }
+  .project-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 50px rgba(12, 62, 92, 0.18);
+  }
+  .timeline-step {
+    position: relative;
+    padding-left: 3rem;
+    margin-bottom: 1.75rem;
+  }
+  .timeline-step::before {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: 0.75rem;
+    height: 1rem;
+    width: 1rem;
+    border-radius: 50%;
+    background: #0d6efd;
+    box-shadow: 0 0 0 6px rgba(13, 110, 253, 0.1);
+  }
+  .timeline-line {
+    position: absolute;
+    left: 1.7rem;
+    top: 1.8rem;
+    width: 2px;
+    height: calc(100% - 1.8rem);
+    background: rgba(13, 110, 253, 0.18);
+  }
+  .feature-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+  }
+  .weather-card {
+    background: linear-gradient(160deg, rgba(2, 75, 110, 0.98), rgba(5, 147, 189, 0.98));
+    color: #fff;
+  }
+  .table-responsive {
+    overflow-x: auto;
+  }
+  .text-muted-strong {
+    color: #b8dce9;
+  }
+  .btn-outline-glow {
+    border-color: rgba(255,255,255,.42);
+    color: #fff;
+  }
+  .btn-outline-glow:hover {
+    color: #0d6efd;
+    background: rgba(255,255,255,.12);
+  }
+  .dashboard-footer {
+    background: #0f2432;
+    color: #c9dfe9;
+    border-radius: 24px;
+  }
+  @media (max-width: 767px) {
+    .dashboard-hero {
+      text-align: center;
+    }
+    .dashboard-hero .hero-buttons {
+      justify-content: center;
+    }
+    .timeline-step {
+      padding-left: 2.4rem;
+    }
+    .timeline-line {
+      left: 1.2rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="dashboard-hero p-5 mb-4 shadow-lg">
+    <div class="row align-items-center hero-content">
+      <div class="col-lg-8">
+        <span class="badge bg-white text-primary mb-3">TripPlanner Dashboard</span>
+        <h1 class="display-6 fw-bold">Welcome Back, {{ user.get_full_name|default:'Avery Traveler' }}!</h1>
+        <p class="lead text-white-75 mb-4">Plan, manage, and explore your travel journeys from one place.</p>
+        <div class="d-flex flex-wrap gap-2 hero-buttons">
+          <a href="#recent-itineraries" class="btn btn-light btn-lg shadow-sm">View Itineraries</a>
+          <a href="#recommendations" class="btn btn-outline-light btn-lg shadow-sm">Explore Recommendations</a>
+        </div>
+      </div>
+      <div class="col-lg-4 text-center mt-4 mt-lg-0">
+        <div class="position-relative d-inline-block">
+          <div class="rounded-circle bg-white bg-opacity-10 p-4 shadow-sm">
+            <i class="fa-solid fa-plane-departure fa-5x text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row gy-4">
+    <div class="col-xl-4">
+      <div class="card shadow-sm border-0 project-card">
+        <div class="card-body">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div>
+              <h5 class="card-title mb-1">Your Profile</h5>
+              <p class="text-muted mb-0">Personal travel account details</p>
+            </div>
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-three-dots"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#">Account settings</a></li>
+                <li><a class="dropdown-item" href="#">Privacy options</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80" alt="Avatar" class="rounded-circle" width="90" height="90" style="object-fit: cover;">
+            <div>
+              <h5 class="mb-1">{{ user.get_full_name|default:'Avery Traveler' }}</h5>
+              <p class="text-muted mb-0">@{{ user.username|default:'triplover' }}</p>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush mb-4">
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Email</span>
+              <span>{{ user.email|default:'avery@example.com' }}</span>
+            </li>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Joined</span>
+              <span>{{ user.date_joined|date:'F j, Y'|default:'March 12, 2024' }}</span>
+            </li>
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Travel Style</span>
+              <span>Adventure & Culture</span>
+            </li>
+          </ul>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="#" class="btn btn-primary flex-grow-1">Edit Profile</a>
+            <a href="#" class="btn btn-outline-primary flex-grow-1">Change Password</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-8">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card data-card border-0 shadow-sm p-3 text-center">
+            <div class="text-primary mb-3"><i class="fa-solid fa-suitcase-rolling fa-2x"></i></div>
+            <h3 class="mb-1" data-target="12">12</h3>
+            <p class="text-muted mb-0">Trips Generated</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card data-card border-0 shadow-sm p-3 text-center">
+            <div class="text-success mb-3"><i class="fa-solid fa-map-location-dot fa-2x"></i></div>
+            <h3 class="mb-1" data-target="35">35</h3>
+            <p class="text-muted mb-0">Destinations Explored</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card data-card border-0 shadow-sm p-3 text-center">
+            <div class="text-warning mb-3"><i class="fa-solid fa-file-pdf fa-2x"></i></div>
+            <h3 class="mb-1" data-target="8">8</h3>
+            <p class="text-muted mb-0">PDF Itineraries Downloaded</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card data-card border-0 shadow-sm p-3 text-center">
+            <div class="text-danger mb-3"><i class="fa-solid fa-heart fa-2x"></i></div>
+            <h3 class="mb-1" data-target="15">15</h3>
+            <p class="text-muted mb-0">Saved Destinations</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="recent-itineraries" class="mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="h4 mb-1">Recent Itineraries</h2>
+        <p class="text-muted mb-0">Review your latest travel plans and keep every detail in one place.</p>
+      </div>
+      <a href="#" class="btn btn-outline-primary">View All Trips</a>
+    </div>
+
+    <div class="card shadow-sm border-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th>Destination</th>
+              <th>Travel Dates</th>
+              <th>Days</th>
+              <th>Budget</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Goa</td>
+              <td>Jul 10 - Jul 15</td>
+              <td>6</td>
+              <td>$1,120</td>
+              <td><span class="badge bg-info text-dark">Upcoming</span></td>
+              <td>
+                <div class="btn-group">
+                  <a href="#" class="btn btn-sm btn-outline-secondary">View</a>
+                  <a href="#" class="btn btn-sm btn-primary">Download</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Manali</td>
+              <td>Aug 02 - Aug 08</td>
+              <td>7</td>
+              <td>$980</td>
+              <td><span class="badge bg-warning text-dark">Planned</span></td>
+              <td>
+                <div class="btn-group">
+                  <a href="#" class="btn btn-sm btn-outline-secondary">View</a>
+                  <a href="#" class="btn btn-sm btn-primary">Download</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Jaipur</td>
+              <td>May 18 - May 21</td>
+              <td>4</td>
+              <td>$760</td>
+              <td><span class="badge bg-success">Completed</span></td>
+              <td>
+                <div class="btn-group">
+                  <a href="#" class="btn btn-sm btn-outline-secondary">View</a>
+                  <a href="#" class="btn btn-sm btn-primary">Download</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="row gy-4 mt-5">
+    <div class="col-xl-8">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card project-card border-0 shadow-sm overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80" class="card-img-top" alt="Goa">
+            <div class="card-body">
+              <h5 class="card-title">Goa</h5>
+              <p class="card-text text-muted">Sand, sunshine, and the freedom to relax in one of your favorite beach destinations.</p>
+              <a href="#" class="btn btn-primary btn-sm">View Destination</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card project-card border-0 shadow-sm overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80" class="card-img-top" alt="Manali">
+            <div class="card-body">
+              <h5 class="card-title">Manali</h5>
+              <p class="card-text text-muted">Mountain escapes, fresh air, and hiking trails designed for your next adventure.</p>
+              <a href="#" class="btn btn-primary btn-sm">View Destination</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card project-card border-0 shadow-sm overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1569575287004-5e7e620ed79f?auto=format&fit=crop&w=900&q=80" class="card-img-top" alt="Jaipur">
+            <div class="card-body">
+              <h5 class="card-title">Jaipur</h5>
+              <p class="card-text text-muted">Royal palaces and colorful markets crafted for cultural discovery.</p>
+              <a href="#" class="btn btn-primary btn-sm">View Destination</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card project-card border-0 shadow-sm overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1509587584298-0f6c87ef1b3c?auto=format&fit=crop&w=900&q=80" class="card-img-top" alt="Kashmir">
+            <div class="card-body">
+              <h5 class="card-title">Kashmir</h5>
+              <p class="card-text text-muted">Serene lakes, snow-capped peaks, and breathtaking valley views.</p>
+              <a href="#" class="btn btn-primary btn-sm">View Destination</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card border-0 shadow-sm p-4 mb-4 project-card">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h5>Recommended For You</h5>
+            <p class="text-muted mb-0">Future-ready travel suggestions tailored for your taste.</p>
+          </div>
+          <span class="badge bg-primary">AI Based</span>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=120&q=80" alt="Rishikesh" class="rounded-3" width="72" height="72" style="object-fit: cover;">
+            <div>
+              <h6 class="mb-1">Rishikesh</h6>
+              <small class="text-muted">Budget: $850</small>
+            </div>
+            <a href="#" class="btn btn-sm btn-outline-primary ms-auto">Explore</a>
+          </div>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="https://images.unsplash.com/photo-1526779259212-c1b63f535a64?auto=format&fit=crop&w=120&q=80" alt="Goa" class="rounded-3" width="72" height="72" style="object-fit: cover;">
+            <div>
+              <h6 class="mb-1">Goa</h6>
+              <small class="text-muted">Budget: $1,050</small>
+            </div>
+            <a href="#" class="btn btn-sm btn-outline-primary ms-auto">Explore</a>
+          </div>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="https://images.unsplash.com/photo-1582719478147-99b5f99fee8c?auto=format&fit=crop&w=120&q=80" alt="Manali" class="rounded-3" width="72" height="72" style="object-fit: cover;">
+            <div>
+              <h6 class="mb-1">Manali</h6>
+              <small class="text-muted">Budget: $980</small>
+            </div>
+            <a href="#" class="btn btn-sm btn-outline-primary ms-auto">Explore</a>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=120&q=80" alt="Jaipur" class="rounded-3" width="72" height="72" style="object-fit: cover;">
+            <div>
+              <h6 class="mb-1">Jaipur</h6>
+              <small class="text-muted">Budget: $780</small>
+            </div>
+            <a href="#" class="btn btn-sm btn-outline-primary ms-auto">Explore</a>
+          </div>
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm p-4 weather-card">
+        <div class="d-flex align-items-center justify-content-between mb-3 text-white">
+          <div>
+            <h5 class="mb-1">Goa Weather</h5>
+            <small>Partly Cloudy</small>
+          </div>
+          <div class="text-end">
+            <h3 class="mb-0">31°C</h3>
+            <small class="d-block text-white-50">Wind 12 km/h</small>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between text-white-75">
+          <div>
+            <p class="mb-1">Humidity</p>
+            <strong>70%</strong>
+          </div>
+          <div>
+            <p class="mb-1">Wind</p>
+            <strong>12 km/h</strong>
+          </div>
+          <div>
+            <p class="mb-1">Sunrise</p>
+            <strong>5:48 AM</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row gy-4 mt-5">
+    <div class="col-xl-5">
+      <div class="card border-0 shadow-sm p-4 project-card">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h5>Travel Budget Summary</h5>
+            <p class="text-muted mb-0">Key budget metrics for your upcoming journeys.</p>
+          </div>
+          <span class="badge bg-success">Analytics</span>
+        </div>
+        <h4 class="mb-1">$12,450</h4>
+        <p class="text-muted mb-4">Total Budget Planned</p>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Average Trip Cost</span>
+            <span>$1,250</span>
+          </div>
+          <div class="progress" style="height: 10px; border-radius: 999px;">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: 62%;" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Highest Budget Trip</span>
+            <span>$2,400</span>
+          </div>
+          <div class="progress" style="height: 10px; border-radius: 999px;">
+            <div class="progress-bar bg-warning" role="progressbar" style="width: 84%;" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+        <div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Lowest Budget Trip</span>
+            <span>$520</span>
+          </div>
+          <div class="progress" style="height: 10px; border-radius: 999px;">
+            <div class="progress-bar bg-info" role="progressbar" style="width: 42%;" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-7">
+      <div class="card border-0 shadow-sm p-4 project-card">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h5>Travel Tip of the Day</h5>
+            <p class="text-muted mb-0">Small practices that make every trip smarter and safer.</p>
+          </div>
+          <span class="badge bg-light text-dark">Tip</span>
+        </div>
+        <div class="p-4 rounded-4" style="background: rgba(13, 110, 253, 0.08);">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="badge bg-primary fs-5"><i class="fa-solid fa-lightbulb"></i></span>
+            <h6 class="mb-0">Always keep digital copies of important travel documents and booking confirmations.</h6>
+          </div>
+          <p class="text-muted mb-0">Store secure copies of passports, tickets, and itineraries in your travel notes so you can access them anywhere.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row gy-4 mt-5">
+    <div class="col-xl-7">
+      <div class="card border-0 shadow-sm p-4 project-card">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h5>Travel Progress Tracker</h5>
+            <p class="text-muted mb-0">Follow every stage of your upcoming adventure.</p>
+          </div>
+          <span class="badge bg-secondary">Live</span>
+        </div>
+        <div class="position-relative">
+          <div class="timeline-line"></div>
+          <div class="timeline-step">
+            <h6 class="mb-1">Planned</h6>
+            <p class="text-muted mb-0">Itinerary created and ready for review.</p>
+          </div>
+          <div class="timeline-step">
+            <h6 class="mb-1">Booked</h6>
+            <p class="text-muted mb-0">Flights and hotels confirmed for the next trip.</p>
+          </div>
+          <div class="timeline-step">
+            <h6 class="mb-1">Upcoming</h6>
+            <p class="text-muted mb-0">Prepare packing and local reservations.</p>
+          </div>
+          <div class="timeline-step">
+            <h6 class="mb-1">Ongoing</h6>
+            <p class="text-muted mb-0">Enjoy your travel experience as it happens.</p>
+          </div>
+          <div class="timeline-step">
+            <h6 class="mb-1">Completed</h6>
+            <p class="text-muted mb-0">Trip history stored for future planning.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-5">
+      <div class="card border-0 shadow-sm p-4 project-card">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h5>Upcoming Features</h5>
+            <p class="text-muted mb-0">What’s next for TripPlanner.</p>
+          </div>
+          <span class="badge bg-danger">Coming Soon</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="card bg-light border-0 rounded-4 p-3">
+              <span class="badge bg-primary feature-badge">AI</span>
+              <h6>AI Travel Assistant</h6>
+              <p class="small text-muted mb-0">Personalized recommendations and itinerary automation.</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card bg-light border-0 rounded-4 p-3">
+              <span class="badge bg-success feature-badge">Group</span>
+              <h6>Group Trip Planning</h6>
+              <p class="small text-muted mb-0">Collaborate with friends and family on shared itineraries.</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card bg-light border-0 rounded-4 p-3">
+              <span class="badge bg-warning feature-badge">Smart</span>
+              <h6>Smart Packing List</h6>
+              <p class="small text-muted mb-0">Pack perfectly with destination-aware checklists.</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card bg-light border-0 rounded-4 p-3">
+              <span class="badge bg-info feature-badge">Price</span>
+              <h6>Flight Price Tracker</h6>
+              <p class="small text-muted mb-0">Monitor airfare and get alerts for the best deals.</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card bg-light border-0 rounded-4 p-3">
+              <span class="badge bg-secondary feature-badge">Expense</span>
+              <h6>Travel Expense Analyzer</h6>
+              <p class="small text-muted mb-0">Track spending and improve your travel budget.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="dashboard-footer p-4 mt-5">
+    <div class="row align-items-center gy-3">
+      <div class="col-md-6">
+        <h5>Thank you for choosing TripPlanner.</h5>
+        <p class="mb-0">Explore the world with smarter planning and personalized travel experiences.</p>
+      </div>
+      <div class="col-md-6 d-flex flex-wrap gap-3 justify-content-md-end">
+        <a href="#" class="text-decoration-none text-white-75">Quick Links</a>
+        <a href="#" class="text-decoration-none text-white-75">Contact Us</a>
+        <a href="#" class="text-decoration-none text-white-75">Privacy Policy</a>
+        <a href="#" class="text-decoration-none text-white-75">Terms & Conditions</a>
+        <div class="d-flex gap-2">
+          <a href="#" class="text-white-75"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="text-white-75"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="text-white-75"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="text-white-75"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const counters = document.querySelectorAll('[data-target]');
+    counters.forEach(counter => {
+      const updateCount = () => {
+        const target = +counter.getAttribute('data-target');
+        const current = +counter.innerText;
+        const increment = Math.ceil(target / 20);
+        if (current < target) {
+          counter.innerText = current + increment;
+          setTimeout(updateCount, 40);
+        } else {
+          counter.innerText = target;
+        }
+      };
+      updateCount();
+    });
+  });
+</script>
+{% endblock %}

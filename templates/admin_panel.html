@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Admin — TravelPlan{% endblock %}
+
+{% block content %}
+<h3>Admin Panel</h3>
+<p class="small text-muted">Basic UI for administrative operations (front-end only).</p>
+
+<section class="mt-4">
+  <h5>Manage Destinations</h5>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr><th>Name</th><th>Country</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <!-- Replace rows with a Django for-loop to render destination rows -->
+        <tr>
+          <td>Paris</td>
+          <td>France</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary">Edit</button>
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section> 
+
+<section class="mt-4">
+  <h5>Manage Hotels & Prices</h5>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr><th>Hotel</th><th>Destination</th><th>Price/night</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <!-- Example row -->
+        <tr>
+          <td>Hotel Seaview</td>
+          <td>Bali</td>
+          <td>$120</td>
+          <td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section> 
+
+<section class="mt-4">
+  <h5>User Itineraries</h5>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr><th>User</th><th>Destination</th><th>Days</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>user@example.com</td>
+          <td>Bali</td>
+          <td>6</td>
+          <td><button class="btn btn-sm btn-outline-secondary">View</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section> 
+{% endblock %}

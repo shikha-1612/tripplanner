@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Itinerary Detail — TripPlanner{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="mb-0">{{ itinerary.destination }}</h4>
+        <small class="text-white-75">{{ itinerary.user.get_full_name }}'s itinerary</small>
+      </div>
+      {% if itinerary.pdf_file %}
+        <a href="{% url 'itinerary_download' itinerary.pk %}" class="btn btn-light btn-sm">Download PDF</a>
+      {% endif %}
+    </div>
+    <div class="card-body">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h6>Travel Dates</h6>
+          <p class="mb-2">{{ itinerary.start_date|date:'F j, Y' }} - {{ itinerary.end_date|date:'F j, Y' }}</p>
+        </div>
+        <div class="col-md-6">
+          <h6>Days</h6>
+          <p class="mb-2">{{ itinerary.days }} day{% if itinerary.days != 1 %}s{% endif %}</p>
+        </div>
+        <div class="col-md-4">
+          <h6>Country</h6>
+          <p class="mb-2">{{ itinerary.destination_country }}</p>
+        </div>
+        <div class="col-md-4">
+          <h6>State / Province</h6>
+          <p class="mb-2">{{ itinerary.destination_state }}</p>
+        </div>
+        <div class="col-md-4">
+          <h6>City</h6>
+          <p class="mb-2">{{ itinerary.destination_city }}</p>
+        </div>
+        <div class="col-md-6">
+          <h6>Budget</h6>
+          <p class="mb-2">${{ itinerary.budget }}</p>
+        </div>
+        <div class="col-md-6">
+          <h6>Status</h6>
+          <p class="mb-2 text-capitalize">{{ itinerary.status }}</p>
+        </div>
+      </div>
+      <div class="mt-4">
+        <h6>Download Count</h6>
+        <p class="mb-0">{{ itinerary.download_count }}</p>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+      {% if itinerary.pdf_file %}
+        <a href="{% url 'itinerary_download' itinerary.pk %}" class="btn btn-primary">Download PDF</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

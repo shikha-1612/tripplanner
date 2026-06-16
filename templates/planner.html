@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+{% block title %}Plan Trip — TravelPlan{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="card-title mb-4"><i class="fas fa-map-marked-alt me-2"></i>Plan Your Trip</h4>
+        
+        <!-- Authentication warning -->
+        {% if not request.user.is_authenticated %}
+          <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <strong>Login Required:</strong> Please log in to save and access your travel itineraries.
+            <a href="{% url 'login' %}?next={% url 'planner' %}" class="alert-link">Login now</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endif %}
+
+        <!-- Planning form -->
+        <form method="post" action="{% url 'generate_itinerary' %}" id="plannerForm" novalidate>
+          {% csrf_token %}
+
+          <!-- Destination Selection (Global) -->
+          <fieldset class="mb-4">
+            <legend class="h5 mb-3"><i class="fas fa-globe me-2"></i>Select Your Destination</legend>
+            
+            <div class="row g-3">
+              <!-- Country Selection -->
+              <div class="col-md-4">
+                <label for="id_country" class="form-label">Country <span class="text-danger">*</span></label>
+                <div class="position-relative">
+                  <select id="id_country" name="country" class="form-select form-select-lg" required aria-label="Select country" data-placeholder="Choose a country...">
+                    <option value="">— Select a Country —</option>
+                    {% for country in countries %}
+                      <option value="{{ country.code }}" {% if country.code == selected_country %}selected{% endif %} data-flag="{{ country.flag_emoji }}">
+                        {{ country.flag_emoji }} {{ country.name }}
+                      </option>
+                    {% empty %}
+                      <option value="" disabled>Loading countries...</option>
+                    {% endfor %}
+                  </select>
+                  <div class="spinner-border spinner-border-sm text-primary position-absolute end-0 top-50 translate-middle-y me-3 d-none" id="countryLoading" role="status" aria-label="Loading countries">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+                <div class="form-text small">Start by selecting your destination country</div>
+              </div>
+
+              <!-- State/Province Selection -->
+              <div class="col-md-4">
+                <label for="id_state" class="form-label">State / Province <span class="text-danger">*</span></label>
+                <div class="position-relative">
+                  <select id="id_state" name="state" class="form-select form-select-lg" {% if not states %}disabled{% endif %} required aria-label="Select state or province">
+                    <option value="">— Select a State/Province —</option>
+                    {% for state in states %}
+                      <option value="{{ state.code }}" {% if state.code == selected_state %}selected{% endif %}>
+                        {{ state.name }}
+                      </option>
+                    {% empty %}
+                      {% if selected_country %}
+                        <option value="" disabled>Loading states...</option>
+                      {% else %}
+                        <option value="" disabled>Select a country first</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                  <div class="spinner-border spinner-border-sm text-primary position-absolute end-0 top-50 translate-middle-y me-3 d-none" id="stateLoading" role="status" aria-label="Loading states">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+                <div class="form-text small">Then choose your state or province</div>
+              </div>
+
+              <!-- City Selection -->
+              <div class="col-md-4">
+                <label for="id_city" class="form-label">City / Destination <span class="text-danger">*</span></label>
+                <div class="position-relative">
+                  <select id="id_city" name="city" class="form-select form-select-lg" {% if not cities %}disabled{% endif %} required aria-label="Select city">
+                    <option value="">— Select a City —</option>
+                    {% for city in cities %}
+                      <option value="{{ city.name }}" {% if city.name == selected_city %}selected{% endif %}>
+                        {{ city.name }}
+                      </option>
+                    {% empty %}
+                      {% if selected_state %}
+                        <option value="" disabled>Loading cities...</option>
+                      {% else %}
+                        <option value="" disabled>Select a state first</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                  <div class="spinner-border spinner-border-sm text-primary position-absolute end-0 top-50 translate-middle-y me-3 d-none" id="cityLoading" role="status" aria-label="Loading cities">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+                <div class="form-text small">Finally, select your destination city</div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Trip Dates -->
+          <fieldset class="mb-4">
+            <legend class="h5 mb-3"><i class="fas fa-calendar-alt me-2"></i>Trip Details</legend>
+            
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="id_start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control form-control-lg" id="id_start_date" name="start_date" required aria-label="Trip start date" min="{{ today_date }}">
+                <div class="form-text small">When does your trip begin?</div>
+              </div>
+              <div class="col-md-6">
+                <label for="id_end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control form-control-lg" id="id_end_date" name="end_date" required aria-label="Trip end date" min="{{ today_date }}">
+                <div class="form-text small">When does it end?</div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Trip Preferences -->
+          <fieldset class="mb-4">
+            <legend class="h5 mb-3"><i class="fas fa-users me-2"></i>Travelers & Budget</legend>
+            
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="id_travelers" class="form-label">Number of Travelers <span class="text-danger">*</span></label>
+                <input type="number" class="form-control form-control-lg" id="id_travelers" name="travelers" min="1" max="20" value="1" required aria-label="Number of travelers">
+              </div>
+
+              <div class="col-md-4">
+                <label for="id_budget" class="form-label">Budget Range <span class="text-danger">*</span></label>
+                <select id="id_budget" name="budget" class="form-select form-select-lg" required aria-label="Budget range">
+                  <option value="low">Budget (Under $1000)</option>
+                  <option value="medium" selected>Moderate ($1000 - $3000)</option>
+                  <option value="high">Luxury ($3000+)</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label for="id_trip_type" class="form-label">Trip Type <span class="text-danger">*</span></label>
+                <select id="id_trip_type" name="trip_type" class="form-select form-select-lg" required aria-label="Type of trip">
+                  <option value="solo">Solo Travel</option>
+                  <option value="couple">Couple</option>
+                  <option value="family">Family</option>
+                  <option value="friends">Friends Group</option>
+                  <option value="business">Business</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Submit -->
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+              <i class="fas fa-sparkles me-2"></i>Generate Itinerary
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget Summary Sidebar -->
+  <aside class="col-lg-4 mt-4 mt-lg-0">
+    <div class="card shadow-sm sticky-lg-top">
+      <div class="card-header bg-gradient">
+        <h5 class="card-title mb-0"><i class="fas fa-calculator me-2"></i>Budget Breakdown</h5>
+      </div>
+      <div class="card-body">
+        <p class="small text-muted">Estimates based on your selections:</p>
+        
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span><i class="fas fa-bed me-2"></i>Accommodation</span>
+            <span class="fw-bold" id="budgetAccommodation">—</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span><i class="fas fa-bus me-2"></i>Transportation</span>
+            <span class="fw-bold" id="budgetTransport">—</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span><i class="fas fa-camera me-2"></i>Activities</span>
+            <span class="fw-bold" id="budgetActivities">—</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between fw-bold bg-light">
+            <span><i class="fas fa-coins me-2"></i>Total Estimate</span>
+            <span id="budgetTotal">—</span>
+          </li>
+        </ul>
+
+        <div class="mt-3 p-2 bg-info-subtle border-start border-info rounded">
+          <small class="text-muted">
+            💡 <strong>Tip:</strong> Estimates vary by season and local market. Finalize with current research.
+          </small>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const URL_GET_COUNTRIES = "{% url 'travel_api:get_countries' %}";
+  const URL_GET_STATES = "{% url 'travel_api:get_states' %}";
+  const URL_GET_CITIES = "{% url 'travel_api:get_cities' %}";
+
+  const countrySelect = document.getElementById('id_country');
+  const stateSelect = document.getElementById('id_state');
+  const citySelect = document.getElementById('id_city');
+  
+  const countryLoading = document.getElementById('countryLoading');
+  const stateLoading = document.getElementById('stateLoading');
+  const cityLoading = document.getElementById('cityLoading');
+  
+  const plannerForm = document.getElementById('plannerForm');
+
+  /**
+   * Fetch states when country changes
+   */
+  countrySelect.addEventListener('change', async function() {
+    const countryCode = this.value;
+    stateSelect.innerHTML = '<option value="">— Select a State/Province —</option>';
+    citySelect.innerHTML = '<option value="">— Select a City —</option>';
+    stateSelect.disabled = true;
+    citySelect.disabled = true;
+    
+    if (!countryCode) return;
+    
+    stateLoading.classList.remove('d-none');
+    stateSelect.classList.add('opacity-50');
+    
+    try {
+      const response = await fetch(`${URL_GET_STATES}?country_code=${encodeURIComponent(countryCode)}`);
+      const data = await response.json();
+      
+      if (data.success && data.results.length > 0) {
+        stateSelect.innerHTML = '<option value="">— Select a State/Province —</option>';
+        data.results.forEach(state => {
+          const option = document.createElement('option');
+          option.value = state.id;
+          option.textContent = state.text;
+          stateSelect.appendChild(option);
+        });
+        stateSelect.disabled = false;
+      } else {
+        stateSelect.innerHTML = '<option value="" disabled>No states found</option>';
+      }
+    } catch (error) {
+      console.error('Error fetching states:', error);
+      stateSelect.innerHTML = '<option value="" disabled>Error loading states</option>';
+    } finally {
+      stateLoading.classList.add('d-none');
+      stateSelect.classList.remove('opacity-50');
+    }
+  });
+
+  /**
+   * Fetch cities when state changes
+   */
+  stateSelect.addEventListener('change', async function() {
+    const stateCode = this.value;
+    const countryCode = countrySelect.value;
+    
+    citySelect.innerHTML = '<option value="">— Select a City —</option>';
+    citySelect.disabled = true;
+    
+    if (!stateCode || !countryCode) return;
+    
+    cityLoading.classList.remove('d-none');
+    citySelect.classList.add('opacity-50');
+    
+    try {
+      const response = await fetch(`${URL_GET_CITIES}?country_code=${encodeURIComponent(countryCode)}&state_code=${encodeURIComponent(stateCode)}`);
+      const data = await response.json();
+      
+      if (data.success && data.results.length > 0) {
+        citySelect.innerHTML = '<option value="">— Select a City —</option>';
+        data.results.forEach(city => {
+          const option = document.createElement('option');
+          option.value = city.id;
+          option.textContent = city.text;
+          citySelect.appendChild(option);
+        });
+        citySelect.disabled = false;
+      } else {
+        citySelect.innerHTML = '<option value="" disabled>No cities found</option>';
+      }
+    } catch (error) {
+      console.error('Error fetching cities:', error);
+      citySelect.innerHTML = '<option value="" disabled>Error loading cities</option>';
+    } finally {
+      cityLoading.classList.add('d-none');
+      citySelect.classList.remove('opacity-50');
+    }
+  });
+
+  /**
+   * Update budget estimates based on selections
+   */
+  function updateBudgetEstimate() {
+    const budgetRange = document.getElementById('id_budget').value;
+    const travelers = parseInt(document.getElementById('id_travelers').value) || 1;
+    
+    const budgets = {
+      low: { accommodation: 30, transport: 20, activities: 15 },
+      medium: { accommodation: 80, transport: 50, activities: 40 },
+      high: { accommodation: 200, transport: 150, activities: 100 }
+    };
+    
+    const rates = budgets[budgetRange];
+    const startDate = new Date(document.getElementById('id_start_date').value);
+    const endDate = new Date(document.getElementById('id_end_date').value);
+    const nights = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24));
+    
+    const accommodation = Math.round(rates.accommodation * nights * travelers);
+    const transport = Math.round(rates.transport * travelers);
+    const activities = Math.round(rates.activities * nights * travelers);
+    const total = accommodation + transport + activities;
+    
+    document.getElementById('budgetAccommodation').textContent = `$${accommodation}`;
+    document.getElementById('budgetTransport').textContent = `$${transport}`;
+    document.getElementById('budgetActivities').textContent = `$${activities}`;
+    document.getElementById('budgetTotal').textContent = `$${total}`;
+  }
+
+  document.getElementById('id_budget').addEventListener('change', updateBudgetEstimate);
+  document.getElementById('id_travelers').addEventListener('change', updateBudgetEstimate);
+  document.getElementById('id_start_date').addEventListener('change', updateBudgetEstimate);
+  document.getElementById('id_end_date').addEventListener('change', updateBudgetEstimate);
+
+  /**
+   * Form validation before submission
+   */
+  plannerForm.addEventListener('submit', function(e) {
+    if (!countrySelect.value || !stateSelect.value || !citySelect.value) {
+      e.preventDefault();
+      alert('Please complete the destination selection (Country → State → City)');
+      return false;
+    }
+    
+    const startDate = new Date(document.getElementById('id_start_date').value);
+    const endDate = new Date(document.getElementById('id_end_date').value);
+    
+    if (endDate <= startDate) {
+      e.preventDefault();
+      alert('End date must be after start date');
+      return false;
+    }
+  });
+
+  // Initialize budget on page load
+  updateBudgetEstimate();
+
+  // If country is pre-selected, load its states
+  if (countrySelect.value) {
+    countrySelect.dispatchEvent(new Event('change'));
+  }
+});
+</script>
+{% endblock %}

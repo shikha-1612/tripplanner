@@ -1,0 +1,255 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}My Trip Planner & Itinerary Generator{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.2.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+
+    <!-- Optional: html2pdf (client-side PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+
+    <!-- Navbar -->
+    <nav id="siteNavbar" class="navbar navbar-expand-lg shadow-sm fixed-top text-white " style="background: rgb(5, 37, 49);
+background: linear-gradient(90deg, rgb(17, 50, 63) 0%, rgba(10, 161, 199, 1) 40%, rgba(161, 199, 177, 1) 100%);">
+      <div class="container text-white">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+          <span class="badge me-1">TP</span>
+          <div class="d-flex flex-column" style="line-height:1;color:white;">
+            <strong>TravelPlan</strong>
+            <small class="text-white">Plan. Book. Explore.</small>
+          </div>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button> 
+
+        <div class="collapse navbar-collapse text-white" id="mainNav">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0  ">
+            <li class="nav-item px-3 pt-1" ><a  class="text-white" style=" text-decoration:none;" href="{% url 'home' %}">Home</a></li>
+            <li class="nav-item px-3 pt-1"><a class="text-white" style=" text-decoration:none;"  href="{% url 'about' %}"> About Us</a></li>
+            <li class="nav-item px-3 pt-1"><a class="text-white" style=" text-decoration:none;" href="{% url 'contact' %}">Contact Us</a></li>
+            
+            {% if user.is_authenticated %}
+              <li class="nav-item px-3 pt-1"><a class="text-white" style=" text-decoration:none;" href="{% url 'dashboard' %}">Dashboard</a></li>
+              <li class="nav-item px-3 pt-1"><a class="text-white" style=" text-decoration:none;" href="{% url 'profile' %}">Profile</a></li>
+              <li class="nav-item"><a class="btn btn-outline-light text-white ms-2 px-4" href="{% url 'logout' %}">Logout</a></li>
+            {% else %}
+              <li class="nav-item px-3 pt-1"><a class="text-white" style=" text-decoration:none;" href="{% url 'login' %}">Login</a></li>
+              <li class="nav-item "><a class="btn btn-primary text-white ms-2 px-5" href="{% url 'register' %}">Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="py-5" style="background-color:rgba(206, 205, 205, 0.5);">
+      <div class="container-fluid px-3">
+        <div class="container ">
+          {% if messages %}
+            <div class="row mb-3">
+              <div class="col-12">
+                {% for message in messages %}
+                  <div class="alert alert-{{ message.tags }} alert-dismissible fade show alert-primary" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          {% block content %}
+          <button class="btn btn-success">Sign up</button>
+          {% endblock %}
+        </div>
+      </div>
+    </main> 
+
+    <!-- Footer -->
+    <footer class=" pt-4 pb-3  border-top " style="background: linear-gradient(90deg, rgb(17, 50, 63) 10%, rgba(10, 161, 199, 1) 40%, rgba(161, 199, 177, 1) 100%); border-radius: 50px 50px 0px 0px;">
+      <div class="container text-white" >
+        <div class="row gy-3">
+          <!-- Google Map -->
+          <div class="col-12 col-md-4">
+            <h6 class="mb-2">Find Us</h6>
+            <div class="ratio ratio-4x3 rounded overflow-hidden shadow-sm">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d193571.4388206121!2d-74.11808682798888!3d40.7058254411776!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzXCsDIxJzUwLjAiTiA3NMKwMDcnNDAuMCJX!5e0!3m2!1sen!2sus!4v1690000000000"
+                style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+          </div>
+
+          <!-- Contact / About -->
+          <div class="col-12 col-md-4">
+            <h6 class="mb-2">Contact & About</h6>
+            <p class="mb-1"><strong>Email:</strong> support@travelplan.example</p>
+            <p class="mb-1"><strong>Phone:</strong> +1 (555) 123-4567</p>
+            <p class="small text-white">TravelPlan helps you create custom itineraries, discover attractions, and manage bookings. We're passionate about making travel planning simple and fun.</p>
+            <a href="/contact" class="btn btn-sm btn-outline-primary mt-2 bg-white">Contact Us</a>
+          </div>
+
+          <!-- Feedback Form -->
+          <div class="col-12 col-md-4 text-white">
+            <h6 class="mb-2">Feedback</h6>
+            <form id="footerFeedbackForm" class="needs-validation" novalidate>
+              {% csrf_token %}
+              <div class="mb-2">
+                <input type="text" class="form-control form-control-sm" id="fbName" placeholder="Your name" required>
+                <div class="invalid-feedback">Please enter your name.</div>
+              </div>
+              <div class="mb-2">
+                <input type="email" class="form-control form-control-sm" id="fbEmail" placeholder="Email (optional)">
+              </div>
+              <div class="mb-2">
+                <textarea class="form-control form-control-sm" id="fbMessage" rows="3" placeholder="Your feedback" required></textarea>
+                <div class="invalid-feedback">Please enter a message.</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">Send</button>
+                <button type="button" id="fbClear" class="btn btn-sm btn-outline-dark bg-white text-dark ">Clear</button>
+              </div>
+              <div id="fbAlert" class="mt-2" style="display:none;"></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="row mt-3 ">
+          <div class="col-12 d-flex justify-content-between small text-white">
+            <div><strong>TravelPlan</strong> — Online Travel Planner &amp; Itinerary Generator</div>
+            <div>&copy; 2025 TravelPlan</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Project JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery (required by Select2) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{% static 'js/scripts.js' %}"></script>
+    <script>
+      // Footer feedback form handler: client-side only (replace with server call as needed)
+      (function(){
+        const form = document.getElementById('footerFeedbackForm');
+        const alertBox = document.getElementById('fbAlert');
+        const clearBtn = document.getElementById('fbClear');
+
+        if (!form) return;
+
+        // Bootstrap validation + client-side success
+        form.addEventListener('submit', function(e){
+          e.preventDefault();
+          if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+          }
+
+          // Simulate submit — show success message
+          alertBox.style.display = 'block';
+          alertBox.className = 'alert alert-success p-2';
+          alertBox.textContent = 'Thanks for your feedback!';
+
+          // Clear inputs
+          form.reset();
+          form.classList.remove('was-validated');
+        });
+
+        clearBtn.addEventListener('click', function(){
+          form.reset();
+          form.classList.remove('was-validated');
+          alertBox.style.display = 'none';
+        });
+      })();
+    </script>
+    <!-- Trip Manager AI Assistant Floating Button -->
+    {% if user.is_authenticated %}
+    <div id="tripManagerFAB" class="trip-manager-fab" title="Need help planning your trip? Chat with Trip Manager!" data-bs-toggle="tooltip" data-bs-placement="left">
+      <button class="fab-button" id="fabButton" aria-label="Open Trip Manager AI Assistant">
+        <i class="fas fa-robot"></i>
+      </button>
+      <span class="fab-notification-badge" id="notificationBadge" style="display: none;">1</span>
+    </div>
+
+    <!-- Trip Manager Chat Modal -->
+    <div class="modal fade" id="tripManagerModal" tabindex="-1" aria-labelledby="tripManagerLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content trip-manager-modal">
+          <div class="modal-header trip-manager-header">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fas fa-robot" style="font-size: 1.5rem; color: var(--accent);"></i>
+              <div>
+                <h5 class="modal-title" id="tripManagerLabel">Trip Manager</h5>
+                <small class="text-muted">Your Personal AI Travel Assistant</small>
+              </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body trip-manager-chat-body" id="chatBody">
+            <!-- Chat messages will be rendered here -->
+            <div class="chat-message bot-message">
+              <div class="message-avatar">
+                <i class="fas fa-robot"></i>
+              </div>
+              <div class="message-content">
+                <p id="welcomeMessage">Hello! I'm Trip Manager, your personal AI travel assistant. How can I help you plan your next journey?</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-body trip-manager-quick-actions" id="quickActions">
+            <label class="small text-muted d-block mb-2">Quick Actions:</label>
+            <div class="quick-action-buttons">
+              <button class="quick-action-btn" data-action="generate-itinerary">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Generate Itinerary</span>
+              </button>
+              <button class="quick-action-btn" data-action="find-destinations">
+                <i class="fas fa-map-location-dot"></i>
+                <span>Find Destinations</span>
+              </button>
+              <button class="quick-action-btn" data-action="budget-help">
+                <i class="fas fa-dollar-sign"></i>
+                <span>Budget Help</span>
+              </button>
+              <button class="quick-action-btn" data-action="recommendations">
+                <i class="fas fa-star"></i>
+                <span>Travel Recommendations</span>
+              </button>
+              <button class="quick-action-btn" data-action="view-trips">
+                <i class="fas fa-suitcase"></i>
+                <span>View My Trips</span>
+              </button>
+            </div>
+          </div>
+          <div class="modal-footer trip-manager-input">
+            <input type="text" class="form-control" id="chatInput" placeholder="Ask me anything about your trip..." />
+            <button type="button" class="btn btn-primary" id="sendMessageBtn">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

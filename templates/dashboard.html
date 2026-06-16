@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard — TripPlanner{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<style>
+/* Minimal inline styles to complement global CSS */
+.small-muted { color: #6c757d; }
+.card-stats { transition: transform .25s ease, box-shadow .25s ease; }
+.card-stats:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(10,40,60,.08); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row my-4">
+    <div class="col-md-3">
+      <div class="card p-3 shadow-sm dashboard-profile-card">
+        <div class="text-center">
+          {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" class="rounded-circle mb-2 dashboard-avatar" width="110" height="110" style="object-fit:cover; max-width:110px;">
+          {% else %}
+            <img src="https://ui-avatars.com/api/?name={{ request.user.username }}&background=0D6EFD&color=fff&size=128" class="rounded-circle mb-2 dashboard-avatar" width="110" height="110" style="max-width:110px;">
+          {% endif %}
+          <h5 class="mb-0">{{ request.user.get_full_name }}</h5>
+          <small class="text-muted">@{{ request.user.username }}</small>
+        </div>
+        <hr>
+        <ul class="list-unstyled small mb-0">
+          <li><strong>Email:</strong> {{ request.user.email }}</li>
+          <li><strong>Phone:</strong> {{ profile.phone|default:'—' }}</li>
+          <li><strong>Travel Style:</strong> {{ profile.travel_preference|default:'—' }}</li>
+          <li><strong>Joined:</strong> {{ profile.joined_date|date:'F j, Y' }}</li>
+        </ul>
+        <div class="d-grid gap-2 mt-3">
+          <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+          <a href="{% url 'logout' %}" class="btn btn-outline-secondary">Logout</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-9">
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+          <div class="card card-stats p-3 text-center">
+            <div class="h1 mb-0">{{ total_trips }}</div>
+            <div class="small-muted">Trips Generated</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card card-stats p-3 text-center">
+            <div class="h1 mb-0">{{ saved_places }}</div>
+            <div class="small-muted">Saved Destinations</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card card-stats p-3 text-center">
+            <div class="h1 mb-0">{{ pdf_downloads }}</div>
+            <div class="small-muted">PDF Downloads</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card card-stats p-3 text-center">
+            <div class="h1 mb-0">${{ total_budget|floatformat:2 }}</div>
+            <div class="small-muted">Total Budget Planned</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4 shadow-sm border-primary">
+        <div class="card-body bg-light">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+              <h5 class="card-title mb-1">Plan your next trip</h5>
+              <p class="small text-muted mb-0">Start a new itinerary and save it directly to your dashboard.</p>
+            </div>
+            <a href="{% url 'planner' %}" class="btn btn-primary">Plan Your Trip</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Recent Itineraries</h5>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Destination</th>
+                  <th>Travel Dates</th>
+                  <th>Days</th>
+                  <th>Budget</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for itin in recent_itineraries %}
+                <tr>
+                  <td>{{ itin.destination }}</td>
+                  <td>{{ itin.start_date|date:'M d' }} - {{ itin.end_date|date:'M d' }}</td>
+                  <td>{{ itin.days }}</td>
+                  <td>${{ itin.budget }}</td>
+                  <td>
+                    {% if itin.status == 'planned' %}
+                      <span class="badge bg-warning text-dark">Planned</span>
+                    {% elif itin.status == 'upcoming' %}
+                      <span class="badge bg-info text-dark">Upcoming</span>
+                    {% else %}
+                      <span class="badge bg-success">Completed</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="btn-group dashboard-actions flex-wrap gap-2 justify-content-center">
+                      <a href="{% url 'itinerary_detail' itin.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+                      {% if itin.pdf_file %}
+                        <a href="{% url 'itinerary_download' itin.pk %}" class="btn btn-sm btn-primary">Download</a>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center small text-muted">No itineraries yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mt-4">
+        <div class="col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Saved Destinations</h5>
+              <div class="row">
+                {% for dest in saved_destinations %}
+                <div class="col-md-6 mb-3">
+                  <div class="card h-100 saved-destination-card">
+                    {% if dest.image %}
+                      <img src="{{ dest.image.url }}" class="card-img-top" style="height:150px;object-fit:cover;">
+                    {% else %}
+                      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80" class="card-img-top" style="height:150px;object-fit:cover;">
+                    {% endif %}
+                    <div class="card-body">
+                      <h6 class="card-title mb-1">{{ dest.name }}</h6>
+                      <p class="small text-muted mb-2">{{ dest.description|truncatechars:80 }}</p>
+                      <a href="#" class="btn btn-sm btn-primary">View Destination</a>
+                    </div>
+                  </div>
+                </div>
+                {% empty %}
+                <div class="col-12"><p class="small text-muted">No saved destinations.</p></div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm mb-3 p-3">
+            <h6>Recommendations</h6>
+            <p class="small text-muted mb-2">Recommended for you (placeholder)</p>
+            <div class="d-grid gap-2">
+              <a href="#" class="btn btn-outline-primary btn-sm">Explore Manali</a>
+              <a href="#" class="btn btn-outline-primary btn-sm">Explore Goa</a>
+              <a href="#" class="btn btn-outline-primary btn-sm">Explore Rishikesh</a>
+            </div>
+          </div>
+
+          <div class="card shadow-sm p-3">
+            <h6>Budget Analytics</h6>
+            <div class="small text-muted mb-2">Average trip: ${{ avg_budget|floatformat:2 }}</div>
+            <div class="small text-muted mb-2">Highest: ${{ max_budget|floatformat:2 }}</div>
+            <div class="small text-muted mb-2">Lowest: ${{ min_budget|floatformat:2 }}</div>
+            <div class="mt-3">
+              <h5 class="mb-0">Tip</h5>
+              <p class="small text-muted">{{ travel_tip }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <aside class="col-md-3 mb-3">
+    <!-- Mobile toggle -->
+    <button class="btn btn-outline-secondary d-md-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#dashboardSidebar" aria-controls="dashboardSidebar" aria-expanded="false">Menu</button>
+
+    <div class="collapse d-md-block" id="dashboardSidebar">
+      <div class="list-group">
+        <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action active">Saved Trips</a>
+        <a href="#" class="list-group-item list-group-item-action">Profile</a>
+        <a href="#" class="list-group-item list-group-item-action">Settings</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4>Saved Travel Plans</h4>
+      <a href="{% url 'planner' %}" class="btn btn-outline-primary">Plan Your Trip</a>
+    </div> 
+
+    <!-- Example list of saved plans (replace with Django loop) -->
+    <div class="list-group">
+      <div class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+        <div>
+          <h6 class="mb-1">Bali Adventure — 5 days</h6>
+          <div class="small text-muted">Created: 2025-09-15</div>
+        </div>
+        <div class="btn-group dashboard-actions flex-wrap gap-2 justify-content-end">
+          <a href="#" class="btn btn-sm btn-outline-secondary">Regenerate</a>
+          <a href="#" class="btn btn-sm btn-danger">Delete</a>
+          <a href="{% url 'itinerary' %}" class="btn btn-sm btn-primary">View</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

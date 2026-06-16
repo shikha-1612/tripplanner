@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Edit Profile — TripPlanner{% endblock %}
+
+{% block extra_head %}
+<style>
+  .avatar-preview {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid rgba(11, 111, 182, 0.15);
+  }
+  .form-section {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(8, 16, 41, 0.08);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="card p-4 shadow-sm text-center">
+            <h5 class="mb-3">Current Profile Image</h5>
+            <img id="avatarPreview" src="{{ profile.avatar_url }}" alt="Profile preview" class="avatar-preview mb-4">
+            <p class="text-muted">Upload a JPG or PNG image up to 2MB.</p>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary mt-3">Back to dashboard</a>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="card p-4 form-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h4 class="mb-1">Edit Profile</h4>
+                <p class="text-muted mb-0">Update your account details and travel preferences.</p>
+              </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+              {% csrf_token %}
+              <div class="row g-3">
+                <div class="col-md-12">
+                  <label class="form-label">Full Name</label>
+                  {{ uform.first_name }}
+                  {% if uform.first_name.errors %}
+                    <div class="invalid-feedback d-block">{{ uform.first_name.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Username</label>
+                  {{ uform.username }}
+                  {% if uform.username.errors %}
+                    <div class="invalid-feedback d-block">{{ uform.username.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Email Address</label>
+                  {{ uform.email }}
+                  {% if uform.email.errors %}
+                    <div class="invalid-feedback d-block">{{ uform.email.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Phone Number</label>
+                  {{ pform.phone }}
+                  {% if pform.phone.errors %}
+                    <div class="invalid-feedback d-block">{{ pform.phone.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">City</label>
+                  {{ pform.city }}
+                  {% if pform.city.errors %}
+                    <div class="invalid-feedback d-block">{{ pform.city.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Travel Preference</label>
+                  {{ pform.travel_preference }}
+                  {% if pform.travel_preference.errors %}
+                    <div class="invalid-feedback d-block">{{ pform.travel_preference.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Profile Picture</label>
+                  {{ pform.avatar }}
+                  {% if pform.avatar.errors %}
+                    <div class="invalid-feedback d-block">{{ pform.avatar.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2 mt-3">
+                  <button type="submit" class="btn btn-primary">Save Changes</button>
+                  <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const avatarInput = document.getElementById('id_avatar');
+    const avatarPreview = document.getElementById('avatarPreview');
+    if (!avatarInput || !avatarPreview) return;
+
+    avatarInput.addEventListener('change', function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const validTypes = ['image/jpeg', 'image/png'];
+      if (!validTypes.includes(file.type)) {
+        alert('Only JPG, JPEG, and PNG files are allowed.');
+        avatarInput.value = '';
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Image size should be 2MB or less.');
+        avatarInput.value = '';
+        return;
+      }
+      avatarPreview.src = URL.createObjectURL(file);
+    });
+  })();
+</script>
+{% endblock %}
